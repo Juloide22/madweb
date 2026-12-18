@@ -461,17 +461,320 @@ body.page-services {
   50% { opacity: 1; transform: translateY(-2px); }
 }
 
-/* Pane 04: Brochures */
-.pane-brochure img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 9s cubic-bezier(0.16, 1, 0.3, 1);
+/* Pane 04: Brochures — Visualizador tipo Libro 3D */
+.pane-brochure {
+  background: radial-gradient(circle at center, rgba(22, 22, 26, 0.96) 0%, rgba(8, 8, 10, 0.98) 100%);
 }
 
-.media-pane.is-active.pane-brochure img {
-  transform: scale(1.04);
+.brochure-flipbook-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3.4rem 1.4rem 4.2rem;
+  box-sizing: border-box;
+}
+
+.brochure-book {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 1300 / 920;
+  max-height: 100%;
+  perspective: 2000px;
+  outline: none;
+  user-select: none;
+}
+
+.brochure-spread {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
+  background: #0d0d0f;
+  transform-style: preserve-3d;
+}
+
+.brochure-half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background-repeat: no-repeat;
+  background-size: 200% 100%;
+}
+
+.brochure-half--left {
+  left: 0;
+  background-position: left center;
+}
+
+.brochure-half--right {
+  right: 0;
+  background-position: right center;
+}
+
+.brochure-spine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  background: linear-gradient(
+    90deg,
+    transparent 47%,
+    rgba(0, 0, 0, 0.42) 49.6%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(0, 0, 0, 0.35) 50.4%,
+    transparent 53%
+  );
+}
+
+.brochure-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  z-index: 5;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.brochure-leaf.is-flipping-next {
+  left: 50%;
+  transform-origin: left center;
+  opacity: 1;
+  animation: brochureFlipNext 0.62s cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+}
+
+.brochure-leaf.is-flipping-prev {
+  left: 0;
+  transform-origin: right center;
+  opacity: 1;
+  animation: brochureFlipPrev 0.62s cubic-bezier(0.645, 0.045, 0.355, 1) forwards;
+}
+
+@keyframes brochureFlipNext {
+  0%   { transform: rotateY(0deg); }
+  100% { transform: rotateY(-180deg); }
+}
+
+@keyframes brochureFlipPrev {
+  0%   { transform: rotateY(0deg); }
+  100% { transform: rotateY(180deg); }
+}
+
+.brochure-leaf-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background-repeat: no-repeat;
+  background-size: 200% 100%;
+}
+
+.brochure-leaf-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.28) 0%, transparent 18%, transparent 82%, rgba(0, 0, 0, 0.14) 100%);
+  pointer-events: none;
+}
+
+.brochure-leaf-face--back {
+  transform: rotateY(180deg);
+}
+
+.brochure-hit {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  z-index: 6;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.brochure-hit--left { left: 0; }
+.brochure-hit--right { right: 0; }
+
+.brochure-controls {
+  position: absolute;
+  bottom: 1.05rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(12, 12, 15, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.brochure-ctrl-btn {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: rgba(255, 255, 255, 0.82);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.16s ease;
+}
+
+.brochure-ctrl-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.brochure-ctrl-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.brochure-ctrl-btn:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+.brochure-ctrl-btn--expand {
+  font-size: 0.92rem;
+}
+
+.brochure-ctrl-sep {
+  width: 1px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.16);
+  margin: 0 2px;
+}
+
+.brochure-page-indicator {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  color: rgba(255, 255, 255, 0.86);
+  min-width: 58px;
+  text-align: center;
+}
+
+/* Mobile mini-flipbook */
+.mobile-service-preview--brochure {
+  aspect-ratio: 1300 / 920;
+  background: #0d0d0f;
+}
+
+.brochure-mini-book {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.brochure-mini-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  transition: opacity 0.24s ease;
+}
+
+.brochure-mini-controls {
+  position: absolute;
+  bottom: 0.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(12, 12, 15, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
+}
+
+/* Modal Fullscreen del Brochure */
+.brochure-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background: rgba(5, 5, 7, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3.5rem 2rem 2rem;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.32s ease, visibility 0.32s ease;
+}
+
+.brochure-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.brochure-modal-close {
+  position: fixed;
+  top: 1.5rem;
+  right: 2rem;
+  z-index: 9510;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 8px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.16s ease;
+}
+
+.brochure-modal-close:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.brochure-modal-stage {
+  width: min(92vw, 1180px);
+  height: min(84vh, 835px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.brochure-modal-stage .brochure-flipbook-wrap {
+  padding: 0 0 3.6rem;
+}
+
+.brochure-modal-stage .brochure-ctrl-btn--expand {
+  display: none;
+}
+
+.brochure-modal-stage .brochure-ctrl-sep {
+  display: none;
 }
 
 /* ========================================================

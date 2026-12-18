@@ -21,6 +21,7 @@
       this.initAccordion();
       this.initVideoControls();
       this.initRendersSlideshow();
+      this.initBrochureFlipbook();
       this.initLanguageSync();
     }
 
@@ -46,6 +47,11 @@
           });
         }
       });
+
+      const requestedService = new URLSearchParams(window.location.search).get('service');
+      if (requestedService && ['renders', 'animaciones', 'tours360', 'brochures'].includes(requestedService)) {
+        this.activateService(requestedService);
+      }
     }
 
     activateService(serviceKey) {
@@ -401,6 +407,190 @@
       applyTranslations(savedLang);
 
       window.updateServicesLanguage = applyTranslations;
+    }
+
+    initBrochureFlipbook() {
+      const totalPages = 14;
+      const pages = Array.from({ length: totalPages }, (_, i) => `images/brochure/page-${String(i + 1).padStart(2, '0')}.webp`);
+
+      const wrap = document.getElementById('brochure-flipbook-wrap');
+      const book = document.getElementById('brochure-book');
+      const baseLeft = document.getElementById('brochure-base-left');
+      const baseRight = document.getElementById('brochure-base-right');
+      const leaf = document.getElementById('brochure-leaf');
+      const leafFront = document.getElementById('brochure-leaf-front');
+      const leafBack = document.getElementById('brochure-leaf-back');
+      const counter = document.getElementById('brochure-counter');
+      const prevBtn = document.getElementById('brochure-prev');
+      const nextBtn = document.getElementById('brochure-next');
+      const hitLeft = document.getElementById('brochure-hit-left');
+      const hitRight = document.getElementById('brochure-hit-right');
+      const expandBtn = document.getElementById('brochure-expand');
+
+      // Mobile mini-book
+      const miniImg = document.getElementById('brochure-mini-img');
+      const miniCounter = document.getElementById('brochure-mini-counter');
+      const miniPrev = document.getElementById('brochure-mini-prev');
+      const miniNext = document.getElementById('brochure-mini-next');
+      const miniExpand = document.getElementById('brochure-mini-expand');
+
+      // Fullscreen modal
+      const modal = document.getElementById('brochure-modal');
+      const modalStage = document.getElementById('brochure-modal-stage');
+      const modalClose = document.getElementById('brochure-modal-close');
+      const paneBrochure = document.querySelector('.pane-brochure');
+
+      if (!wrap || !baseLeft || !baseRight) return;
+
+      let currentIndex = 0;
+      let isFlipping = false;
+
+      const preloadAround = (idx) => {
+        [idx - 1, idx + 1, idx + 2].forEach(i => {
+          if (i >= 0 && i < totalPages) {
+            const img = new Image();
+            img.src = pages[i];
+          }
+        });
+      };
+
+      const setHalfBg = (el, src, side) => {
+        el.style.backgroundImage = `url('${src}')`;
+        el.style.backgroundPosition = side === 'left' ? 'left center' : 'right center';
+      };
+
+      const syncUI = () => {
+        const label = `${String(currentIndex + 1).padStart(2, '0')} / ${String(totalPages).padStart(2, '0')}`;
+        if (counter) counter.textContent = label;
+        if (prevBtn) prevBtn.disabled = currentIndex === 0;
+        if (nextBtn) nextBtn.disabled = currentIndex === totalPages - 1;
+        if (hitLeft) hitLeft.disabled = currentIndex === 0;
+        if (hitRight) hitRight.disabled = currentIndex === totalPages - 1;
+
+        if (miniCounter) miniCounter.textContent = label;
+        if (miniPrev) miniPrev.disabled = currentIndex === 0;
+        if (miniNext) miniNext.disabled = currentIndex === totalPages - 1;
+        if (miniImg) {
+          miniImg.src = pages[currentIndex];
+          miniImg.alt = `Brochure Maloki I — Página ${String(currentIndex + 1).padStart(2, '0')}`;
+        }
+      };
+
+      const showStatic = (idx) => {
+        setHalfBg(baseLeft, pages[idx], 'left');
+        setHalfBg(baseRight, pages[idx], 'right');
+        syncUI();
+        preloadAround(idx);
+      };
+
+      const flipTo = (nextIdx) => {
+        if (isFlipping || nextIdx === currentIndex || nextIdx < 0 || nextIdx >= totalPages) return;
+        const forward = nextIdx > currentIndex;
+        isFlipping = true;
+
+        const currSrc = pages[currentIndex];
+        const nextSrc = pages[nextIdx];
+
+        if (forward) {
+          setHalfBg(baseLeft, currSrc, 'left');
+          setHalfBg(baseRight, nextSrc, 'right');
+          setHalfBg(leafFront, currSrc, 'right');
+          setHalfBg(leafBack, nextSrc, 'left');
+          leaf.className = 'brochure-leaf is-flipping-next';
+        } else {
+          setHalfBg(baseLeft, nextSrc, 'left');
+          setHalfBg(baseRight, currSrc, 'right');
+          setHalfBg(leafFront, currSrc, 'left');
+          setHalfBg(leafBack, nextSrc, 'right');
+          leaf.className = 'brochure-leaf is-flipping-prev';
+        }
+
+        currentIndex = nextIdx;
+        syncUI();
+        preloadAround(currentIndex);
+
+        const finishFlip = () => {
+          leaf.className = 'brochure-leaf';
+          setHalfBg(baseLeft, pages[currentIndex], 'left');
+          setHalfBg(baseRight, pages[currentIndex], 'right');
+          isFlipping = false;
+        };
+
+        setTimeout(finishFlip, 630);
+      };
+
+      showStatic(0);
+
+      prevBtn?.addEventListener('click', () => flipTo(currentIndex - 1));
+      nextBtn?.addEventListener('click', () => flipTo(currentIndex + 1));
+      hitLeft?.addEventListener('click', () => flipTo(currentIndex - 1));
+      hitRight?.addEventListener('click', () => flipTo(currentIndex + 1));
+
+      miniPrev?.addEventListener('click', () => {
+        if (currentIndex > 0) showStatic(currentIndex - 1);
+      });
+      miniNext?.addEventListener('click', () => {
+        if (currentIndex < totalPages - 1) showStatic(currentIndex + 1);
+      });
+
+      // Swipe táctil
+      let touchStartX = 0;
+      const attachSwipe = (el, isMini) => {
+        if (!el) return;
+        el.addEventListener('touchstart', (e) => {
+          touchStartX = e.changedTouches[0].clientX;
+        }, { passive: true });
+        el.addEventListener('touchend', (e) => {
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          if (Math.abs(dx) < 35) return;
+          const target = dx < 0 ? currentIndex + 1 : currentIndex - 1;
+          if (isMini) {
+            if (target >= 0 && target < totalPages) showStatic(target);
+          } else {
+            flipTo(target);
+          }
+        }, { passive: true });
+      };
+      attachSwipe(book, false);
+      attachSwipe(miniImg, true);
+
+      // Teclado
+      book?.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); flipTo(currentIndex + 1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); flipTo(currentIndex - 1); }
+      });
+
+      // Fullscreen Modal
+      const openModal = () => {
+        if (!modal || !modalStage) return;
+        modalStage.appendChild(wrap);
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        book?.focus();
+      };
+
+      const closeModal = () => {
+        if (!modal || !paneBrochure) return;
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        paneBrochure.appendChild(wrap);
+        document.body.style.overflow = '';
+      };
+
+      expandBtn?.addEventListener('click', openModal);
+      miniExpand?.addEventListener('click', openModal);
+      modalClose?.addEventListener('click', closeModal);
+      modal?.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (!modal?.classList.contains('is-open')) return;
+        if (e.key === 'Escape') closeModal();
+        else if (e.key === 'ArrowRight') flipTo(currentIndex + 1);
+        else if (e.key === 'ArrowLeft') flipTo(currentIndex - 1);
+      });
     }
   }
 

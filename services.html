@@ -47,7 +47,7 @@
   <!-- /SEO & AI Search Metadata -->
   <link rel="icon" type="image/png" href="images/logo-bg.png">
   <link rel="stylesheet" href="css/styles.css?v=20261113_5">
-  <link rel="stylesheet" href="css/services-showcase.css?v=20261003_v2">
+  <link rel="stylesheet" href="css/services-showcase.css?v=20261218_1">
   <style>
     .video-bg--desktop { display: block; }
     .video-bg--mobile { display: none; }
@@ -234,9 +234,17 @@
                 </p>
                 <a href="contact.html?service=brochures" class="service-action-link" data-es="Iniciar proyecto →" data-en="Start project →">Iniciar proyecto →</a>
 
-                <!-- Vista previa en Mobile -->
-                <div class="mobile-service-preview">
-                  <img src="images/services/brochure-madviz.jpg" alt="Dossier & Brochure Editorial" loading="lazy">
+                <!-- Vista previa en Mobile (Flipbook interactivo) -->
+                <div class="mobile-service-preview mobile-service-preview--brochure" id="mobile-brochure-preview">
+                  <div class="brochure-mini-book" id="brochure-mini-book">
+                    <img src="images/brochure/page-01.webp" alt="Brochure Maloki I — Página 01" class="brochure-mini-img" id="brochure-mini-img" decoding="async">
+                    <div class="brochure-mini-controls">
+                      <button type="button" class="brochure-ctrl-btn" id="brochure-mini-prev" aria-label="Página anterior">‹</button>
+                      <span class="brochure-page-indicator" id="brochure-mini-counter">01 / 14</span>
+                      <button type="button" class="brochure-ctrl-btn" id="brochure-mini-next" aria-label="Página siguiente">›</button>
+                      <button type="button" class="brochure-ctrl-btn brochure-ctrl-btn--expand" id="brochure-mini-expand" aria-label="Ampliar brochure">⤢</button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -317,13 +325,34 @@
             </div>
           </div>
 
-          <!-- Pane 04: Brochures -->
+          <!-- Pane 04: Brochures (Visualizador tipo Libro 3D) -->
           <div class="media-pane pane-brochure" data-pane="brochures">
             <div class="media-badge">
               <span class="media-badge-dot"></span>
               <span data-es="DOSSIER EDITORIAL & BROCHURE" data-en="EDITORIAL DOSSIER & BROCHURE">DOSSIER EDITORIAL & BROCHURE</span>
             </div>
-            <img src="images/services/brochure-madviz.jpg" alt="Brochure y Dossier Editorial MADVIZ">
+            <div class="brochure-flipbook-wrap" id="brochure-flipbook-wrap">
+              <div class="brochure-book" id="brochure-book" tabindex="0" aria-label="Visualizador tipo libro del Brochure">
+                <div class="brochure-spread">
+                  <div class="brochure-half brochure-half--left" id="brochure-base-left"></div>
+                  <div class="brochure-half brochure-half--right" id="brochure-base-right"></div>
+                  <div class="brochure-spine" aria-hidden="true"></div>
+                  <div class="brochure-leaf" id="brochure-leaf" aria-hidden="true">
+                    <div class="brochure-leaf-face brochure-leaf-face--front" id="brochure-leaf-front"></div>
+                    <div class="brochure-leaf-face brochure-leaf-face--back" id="brochure-leaf-back"></div>
+                  </div>
+                  <button type="button" class="brochure-hit brochure-hit--left" id="brochure-hit-left" aria-label="Página anterior"></button>
+                  <button type="button" class="brochure-hit brochure-hit--right" id="brochure-hit-right" aria-label="Página siguiente"></button>
+                </div>
+              </div>
+              <div class="brochure-controls">
+                <button type="button" class="brochure-ctrl-btn" id="brochure-prev" aria-label="Página anterior">‹</button>
+                <span class="brochure-page-indicator" id="brochure-counter">01 / 14</span>
+                <button type="button" class="brochure-ctrl-btn" id="brochure-next" aria-label="Página siguiente">›</button>
+                <span class="brochure-ctrl-sep" aria-hidden="true"></span>
+                <button type="button" class="brochure-ctrl-btn brochure-ctrl-btn--expand" id="brochure-expand" aria-label="Pantalla completa" title="Pantalla completa">⤢</button>
+              </div>
+            </div>
           </div>
 
         </div>
@@ -331,6 +360,12 @@
 
     </div>
   </main>
+
+  <!-- Modal Fullscreen para leer el Brochure como libro -->
+  <div class="brochure-modal" id="brochure-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Visor de Brochure">
+    <button type="button" class="brochure-modal-close" id="brochure-modal-close" aria-label="Cerrar visor">Close</button>
+    <div class="brochure-modal-stage" id="brochure-modal-stage"></div>
+  </div>
 
   <footer class="site-footer">
     <p>© 2025 MAD 3D Studio</p>
@@ -342,6 +377,6 @@
   <script src="js/ScrollTrigger.min.js"></script>
   <script src="js/main.js?v=20261113_4"></script>
   <!-- Motor de Servicios Interactivos -->
-  <script src="js/services-showcase.js?v=20261003_v2"></script>
+  <script src="js/services-showcase.js?v=20261218_1"></script>
 </body>
 </html>
