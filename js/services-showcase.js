@@ -411,7 +411,7 @@
 
     initBrochureFlipbook() {
       const totalPages = 14;
-      const pages = Array.from({ length: totalPages }, (_, i) => `images/brochure/page-${String(i + 1).padStart(2, '0')}.webp`);
+      const pages = Array.from({ length: totalPages }, (_, i) => `images/brochure/page-${String(i + 1).padStart(2, '0')}.webp?v=v3`);
 
       const wrap = document.getElementById('brochure-flipbook-wrap');
       const book = document.getElementById('brochure-book');
